@@ -1,23 +1,38 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Toaster } from "sonner";
+import { AnimatedBackground } from "../components/AnimatedBackground";
+import { Navbar } from "../components/Navbar";
+import { Hero } from "../components/Hero";
+import { FiltersBar } from "../components/FiltersBar";
+import { ProductGrid } from "../components/ProductGrid";
+import { AddProductFab } from "../components/AddProductFab";
+import { AddProductModal } from "../components/AddProductModal";
+import { Footer } from "../components/Footer";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [addOpen, setAddOpen] = useState(false);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <div className="min-h-screen bg-brand-bg font-sans text-slate-900 antialiased selection:bg-brand-primary/20">
+      <AnimatedBackground />
+      <Navbar />
+      <main>
+        <Hero />
+        <FiltersBar />
+        <ProductGrid />
+      </main>
+      <Footer />
+      <AddProductFab onClick={() => setAddOpen(true)} />
+      <AddProductModal open={addOpen} onClose={() => setAddOpen(false)} />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          className: "!rounded-full !border !border-white/60 !bg-white/90 !backdrop-blur-md",
+        }}
       />
     </div>
   );

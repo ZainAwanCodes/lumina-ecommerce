@@ -53,7 +53,13 @@ export function ProductCard({ product, onOpen, index }: Props) {
       {/* Animated gradient halo */}
       <div className="pointer-events-none absolute -inset-3 rounded-[40px] bg-gradient-to-br from-brand-primary/30 via-brand-lavender/25 to-brand-secondary/30 opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100" />
       {/* Animated gradient border */}
-      <div className="pointer-events-none absolute -inset-[1px] rounded-[29px] bg-[conic-gradient(from_var(--angle,0deg),theme(colors.indigo.300/.0),theme(colors.pink.300/.6),theme(colors.sky.300/.6),theme(colors.indigo.300/.0))] opacity-0 blur-[2px] transition-opacity duration-500 group-hover:opacity-90 animate-spin-slow" />
+      <div
+        className="pointer-events-none absolute -inset-[1.5px] rounded-[29px] opacity-0 blur-[2px] transition-opacity duration-500 group-hover:opacity-80 animate-spin-slow"
+        style={{
+          background:
+            "conic-gradient(from 0deg, rgba(99,102,241,0), rgba(236,72,153,0.6), rgba(56,189,248,0.6), rgba(99,102,241,0))",
+        }}
+      />
 
       <motion.div
         animate={{ y: [0, -4, 0] }}

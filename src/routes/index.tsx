@@ -9,6 +9,14 @@ import { ProductGrid } from "../components/ProductGrid";
 import { AddProductFab } from "../components/AddProductFab";
 import { AddProductModal } from "../components/AddProductModal";
 import { Footer } from "../components/Footer";
+import { CategoriesSection } from "../components/CategoriesSection";
+import { FeaturedSection } from "../components/FeaturedSection";
+import { PopularCarousel } from "../components/PopularCarousel";
+import { WhyUsSection } from "../components/WhyUsSection";
+import { TestimonialsSection } from "../components/TestimonialsSection";
+import { NewsletterSection } from "../components/NewsletterSection";
+import { StatsSection } from "../components/StatsSection";
+import { BackToTop } from "../components/BackToTop";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -22,12 +30,20 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
+        <CategoriesSection />
+        <FeaturedSection />
+        <PopularCarousel />
         <FiltersBar />
         <ProductGrid />
+        <StatsSection />
+        <WhyUsSection />
+        <TestimonialsSection />
+        <NewsletterSection />
       </main>
       <Footer />
       <AddProductFab onClick={() => setAddOpen(true)} />
       <AddProductModal open={addOpen} onClose={() => setAddOpen(false)} />
+      <BackToTop />
       <Toaster
         position="bottom-center"
         toastOptions={{

@@ -11,6 +11,7 @@ interface StoreState {
   category: string;
   sort: SortOption;
   addProduct: (p: Omit<Product, "id" | "createdAt">) => void;
+  removeProduct: (id: string) => void;
   toggleFavorite: (id: string) => void;
   addToCart: (id: string) => void;
   removeFromCart: (id: string) => void;
@@ -39,6 +40,16 @@ export const useStore = create<StoreState>()(
             ...state.products,
           ],
         })),
+      removeProduct: (id) =>
+        set((state) => {
+          const nextCart = { ...state.cart };
+          delete nextCart[id];
+          return {
+            products: state.products.filter((p) => p.id !== id),
+            favorites: state.favorites.filter((f) => f !== id),
+            cart: nextCart,
+          };
+        }),
       toggleFavorite: (id) =>
         set((state) => ({
           favorites: state.favorites.includes(id)

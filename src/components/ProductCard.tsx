@@ -1,9 +1,10 @@
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { Heart, Star, ShoppingBag, Plus } from "lucide-react";
+import { Heart, Star, ShoppingBag, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Product } from "../types/product";
 import { useStore } from "../store/useStore";
 import { toast } from "sonner";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 interface Props {
   product: Product;
@@ -17,6 +18,8 @@ export function ProductCard({ product, onOpen, index }: Props) {
   const favorites = useStore((s) => s.favorites);
   const toggleFavorite = useStore((s) => s.toggleFavorite);
   const addToCart = useStore((s) => s.addToCart);
+  const removeProduct = useStore((s) => s.removeProduct);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const isFav = favorites.includes(product.id);
 
   const mx = useMotionValue(0);
@@ -48,22 +51,39 @@ export function ProductCard({ product, onOpen, index }: Props) {
       style={{ perspective: 1200 }}
     >
       {/* Animated gradient halo */}
-      <div className="pointer-events-none absolute -inset-2 rounded-[36px] bg-gradient-to-br from-brand-primary/25 via-brand-lavender/20 to-brand-secondary/25 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+      <div className="pointer-events-none absolute -inset-3 rounded-[40px] bg-gradient-to-br from-brand-primary/30 via-brand-lavender/25 to-brand-secondary/30 opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100" />
+      {/* Animated gradient border */}
+      <div
+        className="pointer-events-none absolute -inset-[1.5px] rounded-[29px] opacity-0 blur-[2px] transition-opacity duration-500 group-hover:opacity-80 animate-spin-slow"
+        style={{
+          background:
+            "conic-gradient(from 0deg, rgba(99,102,241,0), rgba(236,72,153,0.6), rgba(56,189,248,0.6), rgba(99,102,241,0))",
+        }}
+      />
 
+      <motion.div
+        animate={{ y: [0, -4, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: index * 0.3 }}
+      >
       <motion.div
         ref={ref}
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
+        whileHover={{ y: -6 }}
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="glass relative overflow-hidden rounded-[28px] p-4 transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-15px_rgba(99,102,241,0.25)]"
+        className="glass relative overflow-hidden rounded-[28px] p-4 transition-shadow duration-500 group-hover:shadow-[0_40px_80px_-20px_rgba(99,102,241,0.35)]"
       >
         {/* Mouse-follow inner glow */}
         <div
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           style={{
-            background: `radial-gradient(400px circle at ${glow.x}% ${glow.y}%, rgba(99,102,241,0.15), transparent 40%)`,
+            background: `radial-gradient(500px circle at ${glow.x}% ${glow.y}%, rgba(99,102,241,0.18), transparent 45%)`,
           }}
         />
+        {/* Diagonal shimmer sweep */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
+          <div className="absolute -inset-x-full -top-1/2 h-[220%] w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-1000 group-hover:left-full group-hover:opacity-100" />
+        </div>
 
         {/* Image */}
         <button
@@ -77,8 +97,8 @@ export function ProductCard({ product, onOpen, index }: Props) {
               alt={product.name}
               loading="lazy"
               className="h-full w-full object-cover"
-              whileHover={{ scale: 1.08 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ scale: 1.12 }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             />
             {product.discount ? (
               <motion.span
@@ -101,13 +121,30 @@ export function ProductCard({ product, onOpen, index }: Props) {
               toggleFavorite(product.id);
               toast(isFav ? "Removed from favorites" : "Added to favorites");
             }}
-            whileTap={{ scale: 0.8 }}
-            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.75 }}
+            whileHover={{ scale: 1.15, rotate: -8 }}
+            transition={{ type: "spring", stiffness: 400, damping: 12 }}
             className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-white/85 backdrop-blur-md shadow-md"
           >
             <Heart
               className={`size-4 transition-colors ${isFav ? "fill-brand-secondary text-brand-secondary" : "text-slate-500"}`}
             />
+          </motion.span>
+
+          {/* Delete */}
+          <motion.span
+            role="button"
+            aria-label="Delete product"
+            onClick={(e) => {
+              e.stopPropagation();
+              setConfirmOpen(true);
+            }}
+            initial={{ opacity: 0, y: -6 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.85 }}
+            className="absolute right-3 top-16 grid size-10 place-items-center rounded-full bg-white/85 text-rose-500 shadow-md backdrop-blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          >
+            <Trash2 className="size-4" />
           </motion.span>
         </button>
 
@@ -161,6 +198,18 @@ export function ProductCard({ product, onOpen, index }: Props) {
           </div>
         </div>
       </motion.div>
+      </motion.div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete this product?"
+        description={`"${product.name}" will be removed from your collection. This action cannot be undone.`}
+        onConfirm={() => {
+          removeProduct(product.id);
+          toast.success("Product deleted successfully.");
+        }}
+        onClose={() => setConfirmOpen(false)}
+      />
     </motion.div>
   );
 }

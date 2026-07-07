@@ -1,9 +1,14 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Twitter, Instagram, Github, Dribbble } from "lucide-react";
+import { motion } from "framer-motion";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200/60 px-6 pt-20 pb-10">
-      <div className="mx-auto max-w-7xl">
+    <footer className="relative overflow-hidden px-6 pt-24 pb-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-primary/30 to-transparent" />
+      <div className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-brand-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-20 size-72 rounded-full bg-brand-secondary/10 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl">
         <div className="grid grid-cols-2 gap-10 pb-16 md:grid-cols-4">
           <div className="col-span-2">
             <div className="mb-4 flex items-center gap-2">
@@ -16,6 +21,19 @@ export function Footer() {
               Design-led objects for the modern home. We believe in pieces that grow more
               beautiful with age.
             </p>
+            <div className="mt-6 flex gap-2">
+              {[Twitter, Instagram, Dribbble, Github].map((Icon, i) => (
+                <motion.a
+                  key={i}
+                  href="#"
+                  whileHover={{ y: -3, scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="grid size-9 place-items-center rounded-full border border-slate-200 bg-white/70 text-slate-500 shadow-sm transition-colors hover:border-brand-primary/50 hover:text-brand-primary"
+                >
+                  <Icon className="size-4" />
+                </motion.a>
+              ))}
+            </div>
           </div>
           {[
             { title: "Shop", links: ["Latest", "Archive", "Curated Sets", "Gift Cards"] },
@@ -28,7 +46,10 @@ export function Footer() {
               <ul className="space-y-3 text-sm text-slate-600">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="transition-colors hover:text-brand-primary">
+                    <a
+                      href="#"
+                      className="relative inline-block transition-colors hover:text-brand-primary after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-brand-primary after:transition-all hover:after:w-full"
+                    >
                       {l}
                     </a>
                   </li>

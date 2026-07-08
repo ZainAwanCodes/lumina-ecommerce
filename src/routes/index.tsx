@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Toaster } from "sonner";
 import { AnimatedBackground } from "../components/AnimatedBackground";
 import { Navbar } from "../components/Navbar";
+import { MarqueeBar } from "../components/MarqueeBar";
 import { Hero } from "../components/Hero";
+import { PromoBanners } from "../components/PromoBanners";
 import { FiltersBar } from "../components/FiltersBar";
 import { ProductGrid } from "../components/ProductGrid";
 import { AddProductFab } from "../components/AddProductFab";
@@ -27,16 +29,18 @@ function Index() {
   return (
     <div className="min-h-screen bg-brand-bg font-sans text-slate-900 antialiased selection:bg-brand-primary/20">
       <AnimatedBackground />
+      <MarqueeBar />
       <Navbar />
       <main>
         <Hero />
-        <CategoriesSection />
-        <FeaturedSection />
+        <PromoBanners />
+        <div id="categories"><CategoriesSection /></div>
+        <div id="featured"><FeaturedSection /></div>
         <PopularCarousel />
         <FiltersBar />
         <ProductGrid />
         <StatsSection />
-        <WhyUsSection />
+        <div id="why"><WhyUsSection /></div>
         <TestimonialsSection />
         <NewsletterSection />
       </main>

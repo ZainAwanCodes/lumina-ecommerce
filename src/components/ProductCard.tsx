@@ -71,7 +71,7 @@ export function ProductCard({ product, onOpen, index }: Props) {
         onMouseLeave={handleLeave}
         whileHover={{ y: -6 }}
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="glass relative overflow-hidden rounded-[28px] p-4 transition-shadow duration-500 group-hover:shadow-[0_40px_80px_-20px_rgba(99,102,241,0.35)]"
+        className="glass relative flex h-full flex-col overflow-hidden rounded-[28px] p-4 transition-shadow duration-500 group-hover:shadow-[0_40px_80px_-20px_rgba(99,102,241,0.35)]"
       >
         {/* Mouse-follow inner glow */}
         <div
@@ -149,15 +149,18 @@ export function ProductCard({ product, onOpen, index }: Props) {
         </button>
 
         {/* Body */}
-        <div className="relative px-2 pt-5 pb-2" style={{ transform: "translateZ(20px)" }}>
+        <div
+          className="relative flex flex-1 flex-col px-2 pt-5 pb-2"
+          style={{ transform: "translateZ(20px)" }}
+        >
           <div className="mb-2 flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">
                 {product.category}
               </span>
-              <h3 className="mt-1 text-lg font-bold tracking-tight">{product.name}</h3>
+              <h3 className="mt-1 line-clamp-1 text-lg font-bold tracking-tight">{product.name}</h3>
             </div>
-            <div className="text-right">
+            <div className="shrink-0 text-right">
               <div className="text-lg font-bold">${product.price}</div>
               <div className="mt-0.5 flex items-center justify-end gap-1 text-xs text-slate-500">
                 <Star className="size-3 fill-amber-400 text-amber-400" />
@@ -165,7 +168,8 @@ export function ProductCard({ product, onOpen, index }: Props) {
               </div>
             </div>
           </div>
-          <p className="mb-4 line-clamp-1 text-sm text-slate-500">{product.description}</p>
+          <p className="mb-4 line-clamp-2 h-10 text-sm text-slate-500">{product.description}</p>
+          <div className="mt-auto">
 
           <div className="flex items-center gap-2">
             <motion.button
@@ -191,10 +195,11 @@ export function ProductCard({ product, onOpen, index }: Props) {
           </div>
 
           <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-            <span>{product.brand}</span>
+            <span className="truncate">{product.brand}</span>
             <span className={product.stock > 0 ? "text-emerald-600" : "text-rose-500"}>
               {product.stock > 0 ? `${product.stock} in stock` : "Sold out"}
             </span>
+          </div>
           </div>
         </div>
       </motion.div>

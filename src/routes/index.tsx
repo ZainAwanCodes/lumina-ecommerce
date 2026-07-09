@@ -19,6 +19,8 @@ import { TestimonialsSection } from "../components/TestimonialsSection";
 import { NewsletterSection } from "../components/NewsletterSection";
 import { StatsSection } from "../components/StatsSection";
 import { BackToTop } from "../components/BackToTop";
+import { ScrollProgress } from "../components/ScrollProgress";
+import { BrandStrip } from "../components/BrandStrip";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -29,10 +31,12 @@ function Index() {
   return (
     <div className="min-h-screen bg-brand-bg font-sans text-slate-900 antialiased selection:bg-brand-primary/20">
       <AnimatedBackground />
+      <ScrollProgress />
       <MarqueeBar />
       <Navbar />
       <main>
         <div id="home"><Hero /></div>
+        <BrandStrip />
         <div id="deals"><PromoBanners /></div>
         <div id="categories"><CategoriesSection /></div>
         <div id="featured"><FeaturedSection /></div>

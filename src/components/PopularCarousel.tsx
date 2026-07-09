@@ -73,6 +73,8 @@ export function PopularCarousel() {
               <motion.img
                 src={p.image}
                 alt={p.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
                 whileHover={{ scale: 1.08 }}
                 transition={{ duration: 0.7 }}

@@ -32,8 +32,8 @@ function Index() {
       <MarqueeBar />
       <Navbar />
       <main>
-        <Hero />
-        <PromoBanners />
+        <div id="home"><Hero /></div>
+        <div id="deals"><PromoBanners /></div>
         <div id="categories"><CategoriesSection /></div>
         <div id="featured"><FeaturedSection /></div>
         <PopularCarousel />
@@ -41,10 +41,10 @@ function Index() {
         <ProductGrid />
         <StatsSection />
         <div id="why"><WhyUsSection /></div>
-        <TestimonialsSection />
-        <NewsletterSection />
+        <div id="testimonials"><TestimonialsSection /></div>
+        <div id="newsletter"><NewsletterSection /></div>
       </main>
-      <Footer />
+      <div id="contact"><Footer /></div>
       <AddProductFab onClick={() => setAddOpen(true)} />
       <AddProductModal open={addOpen} onClose={() => setAddOpen(false)} />
       <BackToTop />

@@ -58,9 +58,33 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200/60 pt-8 text-xs text-slate-400 md:flex-row">
-          <p>© {new Date().getFullYear()} Lumina Studio. Crafted with care.</p>
-          <p className="uppercase tracking-widest">Designed in Copenhagen</p>
+        <div className="border-t border-slate-200/60 pt-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+              {["SSL Secured", "GDPR", "Carbon Neutral", "2yr Warranty"].map((b) => (
+                <span
+                  key={b}
+                  className="rounded-full border border-slate-200 bg-white/70 px-3 py-1.5 backdrop-blur-sm"
+                >
+                  {b}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {["VISA", "MC", "AMEX", "PAYPAL", "APPLE", "GPAY"].map((p) => (
+                <span
+                  key={p}
+                  className="rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 text-[10px] font-black tracking-wider text-slate-600"
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200/60 pt-6 text-xs text-slate-400 md:flex-row">
+            <p>© {new Date().getFullYear()} Lumina Studio. Crafted with care.</p>
+            <p className="uppercase tracking-widest">Designed in Copenhagen</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import { useStore } from "../store/useStore";
 
 const LINKS = [
-  { label: "Shop", target: "shop" },
+  { label: "Home", target: "home" },
   { label: "Categories", target: "categories" },
   { label: "Featured", target: "featured" },
-  { label: "Journal", target: "why" },
+  { label: "Shop", target: "shop" },
+  { label: "Deals", target: "deals" },
+  { label: "Reviews", target: "testimonials" },
+  { label: "Contact", target: "contact" },
 ];
 
 function scrollToId(id: string) {

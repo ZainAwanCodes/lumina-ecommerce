@@ -21,8 +21,8 @@ export function PopularCarousel() {
       if (!el) return;
       const nearEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
       if (nearEnd) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: 320, behavior: "smooth" });
-    }, 3500);
+      else el.scrollBy({ left: 300, behavior: "smooth" });
+    }, 2200);
     return () => clearInterval(id);
   }, [paused]);
 
@@ -37,14 +37,16 @@ export function PopularCarousel() {
             Popular this week
           </h2>
         </div>
-        <div className="hidden gap-2 md:flex">
+        <div className="flex gap-2">
           <button
+            aria-label="Previous"
             onClick={() => scrollBy(-1)}
             className="grid size-11 place-items-center rounded-full border border-slate-200 bg-white/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-primary/40 hover:text-brand-primary"
           >
             <ChevronLeft className="size-4" />
           </button>
           <button
+            aria-label="Next"
             onClick={() => scrollBy(1)}
             className="grid size-11 place-items-center rounded-full border border-slate-200 bg-white/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-primary/40 hover:text-brand-primary"
           >
@@ -57,7 +59,9 @@ export function PopularCarousel() {
         ref={scrollerRef}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-4"
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+        className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-4 active:cursor-grabbing"
       >
         {[...products, ...products].map((p, i) => (
           <motion.div

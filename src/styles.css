@@ -6,12 +6,15 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-bg: #fdfcfb;
-  --color-brand-primary: #6366f1;
-  --color-brand-secondary: #ec4899;
-  --color-brand-sky: #38bdf8;
-  --color-brand-mint: #6ee7b7;
-  --color-brand-lavender: #c4b5fd;
+  --color-brand-bg: #fbf9f6;
+  --color-brand-ivory: #f7f3ec;
+  --color-brand-primary: #7c6df2;
+  --color-brand-secondary: #f4739a;
+  --color-brand-coral: #ffb4a2;
+  --color-brand-peach: #ffd6b0;
+  --color-brand-sky: #a8d8ff;
+  --color-brand-mint: #b8ecd0;
+  --color-brand-lavender: #cabffd;
 }
 
 @utility glass {
@@ -52,6 +55,23 @@
 .animate-marquee { animation: marquee 40s linear infinite; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(202,191,253,0.35), transparent 60%),
+    radial-gradient(1000px 500px at 110% 10%, rgba(255,180,162,0.28), transparent 60%),
+    radial-gradient(900px 500px at 50% 120%, rgba(168,216,255,0.28), transparent 60%),
+    var(--color-brand-bg);
+}
 
 /*
  * Design system definition.

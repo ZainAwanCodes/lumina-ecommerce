@@ -1,20 +1,62 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Flame, Timer, Truck, Tag } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Flame, Sparkles, Timer, Truck, Tag } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+
+const pad = (n: number) => n.toString().padStart(2, "0");
+
+function useCountdown(targetMs: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      setNow(Date.now());
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+  const diff = Math.max(0, targetMs - now);
+  const days = Math.floor(diff / 86400000);
+  const hrs = Math.floor((diff / 3600000) % 24);
+  const min = Math.floor((diff / 60000) % 60);
+  const sec = Math.floor((diff / 1000) % 60);
+  return { days, hrs, min, sec };
+}
+
+function CountdownCell({ value, label }: { value: number; label: string }) {
+  const v = pad(value);
+  return (
+    <div className="relative min-w-[62px] rounded-2xl bg-white/90 px-3 py-2 text-center shadow-sm ring-1 ring-white/70 backdrop-blur">
+      <div className="relative h-6 overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={v}
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="text-lg font-extrabold tabular-nums tracking-tight text-slate-900"
+          >
+            {v}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-500">{label}</div>
+    </div>
+  );
+}
 
 function Countdown() {
+  // Stable end time — 2d 14h 37m 52s from first mount, memoized per session
+  const target = useMemo(() => Date.now() + (2 * 86400 + 14 * 3600 + 37 * 60 + 52) * 1000, []);
+  const { days, hrs, min, sec } = useCountdown(target);
   return (
-    <div className="mt-5 flex gap-2">
-      {[
-        { v: "02", l: "Days" },
-        { v: "14", l: "Hrs" },
-        { v: "37", l: "Min" },
-        { v: "52", l: "Sec" },
-      ].map((t) => (
-        <div key={t.l} className="rounded-2xl bg-white/85 px-3 py-2 text-center shadow-sm backdrop-blur">
-          <div className="text-lg font-extrabold tracking-tight text-slate-900">{t.v}</div>
-          <div className="text-[9px] font-bold uppercase tracking-widest text-slate-500">{t.l}</div>
-        </div>
-      ))}
+    <div className="mt-5 flex items-center gap-2">
+      <CountdownCell value={days} label="Days" />
+      <span className="text-lg font-bold text-slate-400">:</span>
+      <CountdownCell value={hrs} label="Hrs" />
+      <span className="text-lg font-bold text-slate-400">:</span>
+      <CountdownCell value={min} label="Min" />
+      <span className="text-lg font-bold text-slate-400">:</span>
+      <CountdownCell value={sec} label="Sec" />
     </div>
   );
 }
@@ -44,9 +86,14 @@ export function PromoBanners() {
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
           />
           <div className="relative max-w-md">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-rose-600 shadow-sm backdrop-blur">
-              <Flame className="size-3" /> Mega Sale
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-rose-600 shadow-sm backdrop-blur">
+                <Flame className="size-3" /> Mega Sale
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white shadow-[0_8px_20px_-6px_rgba(244,63,94,0.55)]">
+                <Sparkles className="size-3" /> Premium −70%
+              </span>
+            </div>
             <h3 className="mt-5 text-5xl font-extrabold leading-[1] tracking-tight text-slate-900 sm:text-6xl">
               Up to{" "}
               <span className="bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-transparent">

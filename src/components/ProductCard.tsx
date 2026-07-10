@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { Heart, Star, ShoppingBag, Plus, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import type { Product } from "../types/product";
 import { useStore } from "../store/useStore";
 import { toast } from "sonner";
@@ -12,9 +12,8 @@ interface Props {
   index: number;
 }
 
-export function ProductCard({ product, onOpen, index }: Props) {
+function ProductCardBase({ product, onOpen, index }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [glow, setGlow] = useState({ x: 50, y: 50 });
   const favorites = useStore((s) => s.favorites);
   const toggleFavorite = useStore((s) => s.toggleFavorite);
   const addToCart = useStore((s) => s.addToCart);
@@ -24,67 +23,48 @@ export function ProductCard({ product, onOpen, index }: Props) {
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 200, damping: 20 });
-  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 20 });
+  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 220, damping: 22 });
+  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-5, 5]), { stiffness: 220, damping: 22 });
+  const rafRef = useRef<number | null>(null);
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current!.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    mx.set(x - 0.5);
-    my.set(y - 0.5);
-    setGlow({ x: x * 100, y: y * 100 });
-  };
+  const handleMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const { clientX, clientY } = e;
+    if (rafRef.current != null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = el.getBoundingClientRect();
+      mx.set((clientX - rect.left) / rect.width - 0.5);
+      my.set((clientY - rect.top) / rect.height - 0.5);
+    });
+  }, [mx, my]);
 
-  const handleLeave = () => {
+  const handleLeave = useCallback(() => {
     mx.set(0);
     my.set(0);
-  };
+  }, [mx, my]);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, delay: Math.min(index, 6) * 0.05, ease: [0.16, 1, 0.3, 1] }}
       className="group relative"
-      style={{ perspective: 1200 }}
+      style={{ perspective: 1200, contain: "layout paint" }}
     >
-      {/* Animated gradient halo */}
-      <div className="pointer-events-none absolute -inset-3 rounded-[40px] bg-gradient-to-br from-brand-primary/30 via-brand-lavender/25 to-brand-secondary/30 opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100" />
-      {/* Animated gradient border */}
-      <div
-        className="pointer-events-none absolute -inset-[1.5px] rounded-[29px] opacity-0 blur-[2px] transition-opacity duration-500 group-hover:opacity-80 animate-spin-slow"
-        style={{
-          background:
-            "conic-gradient(from 0deg, rgba(99,102,241,0), rgba(236,72,153,0.6), rgba(56,189,248,0.6), rgba(99,102,241,0))",
-        }}
-      />
+      {/* Soft hover halo (opacity-only, no blur churn) */}
+      <div className="pointer-events-none absolute -inset-2 rounded-[36px] bg-gradient-to-br from-brand-primary/20 via-brand-lavender/15 to-brand-secondary/20 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
 
-      <motion.div
-        animate={{ y: [0, -4, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: index * 0.3 }}
-      >
       <motion.div
         ref={ref}
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
-        whileHover={{ y: -6 }}
+        whileHover={{ y: -4 }}
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="glass relative flex h-full flex-col overflow-hidden rounded-[28px] p-4 transition-shadow duration-500 group-hover:shadow-[0_40px_80px_-20px_rgba(99,102,241,0.35)]"
+        className="glass relative flex h-full flex-col overflow-hidden rounded-[28px] p-4 transition-shadow duration-300 group-hover:shadow-[0_30px_60px_-20px_rgba(99,102,241,0.28)]"
       >
-        {/* Mouse-follow inner glow */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background: `radial-gradient(500px circle at ${glow.x}% ${glow.y}%, rgba(99,102,241,0.18), transparent 45%)`,
-          }}
-        />
-        {/* Diagonal shimmer sweep */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
-          <div className="absolute -inset-x-full -top-1/2 h-[220%] w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-1000 group-hover:left-full group-hover:opacity-100" />
-        </div>
-
         {/* Image */}
         <button
           onClick={onOpen}
@@ -96,9 +76,10 @@ export function ProductCard({ product, onOpen, index }: Props) {
               src={product.image}
               alt={product.name}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
-              whileHover={{ scale: 1.12 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ scale: 1.08 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             />
             {product.discount ? (
               <motion.span
@@ -203,7 +184,6 @@ export function ProductCard({ product, onOpen, index }: Props) {
           </div>
         </div>
       </motion.div>
-      </motion.div>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -218,3 +198,5 @@ export function ProductCard({ product, onOpen, index }: Props) {
     </motion.div>
   );
 }
+
+export const ProductCard = memo(ProductCardBase);

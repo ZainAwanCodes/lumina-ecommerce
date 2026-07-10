@@ -16,14 +16,22 @@ export function PopularCarousel() {
 
   useEffect(() => {
     if (paused) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    // Only auto-scroll when in viewport and tab visible
+    let visible = false;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
     const id = setInterval(() => {
-      const el = scrollerRef.current;
-      if (!el) return;
+      if (!visible || document.hidden) return;
       const nearEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
       if (nearEnd) el.scrollTo({ left: 0, behavior: "smooth" });
       else el.scrollBy({ left: 300, behavior: "smooth" });
-    }, 2200);
-    return () => clearInterval(id);
+    }, 3000);
+    return () => {
+      clearInterval(id);
+      io.disconnect();
+    };
   }, [paused]);
 
   return (
@@ -63,10 +71,10 @@ export function PopularCarousel() {
         onTouchEnd={() => setPaused(false)}
         className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-4 active:cursor-grabbing"
       >
-        {[...products, ...products].map((p, i) => (
+        {products.map((p, i) => (
           <motion.div
             key={`${p.id}-${i}`}
-            whileHover={{ y: -6 }}
+            whileHover={{ y: -4 }}
             className="glass relative w-[280px] flex-shrink-0 snap-start overflow-hidden rounded-3xl p-3 shadow-md"
           >
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
@@ -76,8 +84,8 @@ export function PopularCarousel() {
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover"
-                whileHover={{ scale: 1.08 }}
-                transition={{ duration: 0.7 }}
+                whileHover={{ scale: 1.06 }}
+                transition={{ duration: 0.5 }}
               />
               <span className="absolute left-2 top-2 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-slate-700 backdrop-blur-sm">
                 {p.category}

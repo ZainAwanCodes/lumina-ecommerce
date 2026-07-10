@@ -47,13 +47,7 @@ function AnimatedHeadline() {
         <span className="inline-block overflow-hidden pb-2">
           <motion.span
             variants={wordItem}
-            className="inline-block bg-[length:200%_100%] bg-clip-text text-transparent will-change-transform"
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg,#6366f1,#c4b5fd,#ec4899,#6366f1)",
-            }}
-            animate={{ backgroundPosition: ["0% 50%", "200% 50%"] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            className="inline-block bg-gradient-to-r from-brand-primary via-brand-lavender to-brand-secondary bg-clip-text text-transparent will-change-transform"
           >
             Atmosphere.
           </motion.span>

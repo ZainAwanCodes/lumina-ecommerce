@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Formik, Form, Field, type FieldProps } from "formik";
 import { X, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { productSchema, CATEGORIES } from "../lib/validation";
 import { useStore } from "../store/useStore";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ const initial = {
 
 export function AddProductModal({ open, onClose }: Props) {
   const addProduct = useStore((s) => s.addProduct);
+  const navigate = useNavigate();
   const [shake, setShake] = useState(false);
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export function AddProductModal({ open, onClose }: Props) {
               validationSchema={productSchema}
               onSubmit={async (values, { resetForm, setSubmitting }) => {
                 await new Promise((r) => setTimeout(r, 700));
-                addProduct({
+                const product = addProduct({
                   name: values.name.trim(),
                   category: values.category,
                   price: Number(values.price),
@@ -94,6 +96,7 @@ export function AddProductModal({ open, onClose }: Props) {
                 resetForm();
                 setSubmitting(false);
                 onClose();
+                navigate(`/product/${product.slug}`);
               }}
             >
               {({ isSubmitting, isValid, submitCount }) => {

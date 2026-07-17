@@ -1,18 +1,25 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useStore } from "../store/useStore";
 import { ProductCard } from "./ProductCard";
-import { ProductModal } from "./ProductModal";
-import type { Product } from "../types/product";
+import { useOpenProduct } from "../hooks/useProductNavigation";
 import { PackageSearch } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 export function ProductGrid() {
   const { products, category, search, sort } = useStore();
-  const [active, setActive] = useState<Product | null>(null);
+  const openProduct = useOpenProduct();
+  const location = useLocation();
+
+  // Parse price range from URL
+  const queryParams = new URLSearchParams(location.search);
+  const minPrice = queryParams.get("min") ? Number(queryParams.get("min")) : null;
+  const maxPrice = queryParams.get("max") ? Number(queryParams.get("max")) : null;
 
   const filtered = useMemo(() => {
     let list = products;
     if (category !== "All") list = list.filter((p) => p.category === category);
+    
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(
@@ -22,6 +29,15 @@ export function ProductGrid() {
           p.category.toLowerCase().includes(q),
       );
     }
+
+    if (minPrice !== null && !isNaN(minPrice)) {
+      list = list.filter((p) => p.price >= minPrice);
+    }
+
+    if (maxPrice !== null && !isNaN(maxPrice)) {
+      list = list.filter((p) => p.price <= maxPrice);
+    }
+
     const sorted = [...list];
     switch (sort) {
       case "newest":
@@ -41,7 +57,7 @@ export function ProductGrid() {
         break;
     }
     return sorted;
-  }, [products, category, search, sort]);
+  }, [products, category, search, sort, minPrice, maxPrice]);
 
   return (
     <section id="shop" className="mx-auto max-w-7xl px-6 pb-32">
@@ -71,14 +87,12 @@ export function ProductGrid() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.4 }}
               >
-                <ProductCard product={p} onOpen={() => setActive(p)} index={i} />
+                <ProductCard product={p} onOpen={() => openProduct(p)} index={i} />
               </motion.div>
             ))}
           </AnimatePresence>
         </div>
       )}
-
-      <ProductModal product={active} onClose={() => setActive(null)} />
     </section>
   );
 }

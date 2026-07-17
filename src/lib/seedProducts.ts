@@ -1,9 +1,14 @@
 import type { Product } from "../types/product";
+import { slugify } from "../utils/slug";
 
 const now = Date.now();
 
+function seed(p: Omit<Product, "slug"> & { slug?: string }): Product {
+  return { ...p, slug: p.slug ?? slugify(p.name) };
+}
+
 export const SEED_PRODUCTS: Product[] = [
-  {
+  seed({
     id: "p-1",
     name: "Aura Glass Globe",
     category: "Lighting",
@@ -16,8 +21,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Hand-blown crystalline globe with dimmable warm LED core. Cast a soft halo across any surface.",
     brand: "Lumina",
     createdAt: now - 10_000,
-  },
-  {
+  }),
+  seed({
     id: "p-2",
     name: "Tidal Ceramic Vase",
     category: "Objects",
@@ -29,8 +34,8 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Sculptural organic vessel thrown by hand in soft ivory clay.",
     brand: "Aoyama",
     createdAt: now - 20_000,
-  },
-  {
+  }),
+  seed({
     id: "p-3",
     name: "Obsidian Studio One",
     category: "Audio",
@@ -42,8 +47,8 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Reference-grade studio headphones with cast aluminium cups.",
     brand: "North",
     createdAt: now - 30_000,
-  },
-  {
+  }),
+  seed({
     id: "p-4",
     name: "Nord Merino Throw",
     category: "Textiles",
@@ -55,8 +60,8 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Chunky-knit merino throw woven in a family mill in Portugal.",
     brand: "Fjord",
     createdAt: now - 40_000,
-  },
-  {
+  }),
+  seed({
     id: "p-5",
     name: "Nexus Biometric Ring",
     category: "Wearables",
@@ -69,8 +74,8 @@ export const SEED_PRODUCTS: Product[] = [
     brand: "Nexus",
     discount: 10,
     createdAt: now - 50_000,
-  },
-  {
+  }),
+  seed({
     id: "p-6",
     name: "Tempo Ash Clock",
     category: "Objects",
@@ -82,8 +87,8 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Solid ash and brushed brass — silent movement.",
     brand: "Studio Ito",
     createdAt: now - 60_000,
-  },
-  {
+  }),
+  seed({
     id: "p-7",
     name: "Ether Parfum 30ml",
     category: "Aroma",
@@ -95,8 +100,8 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Sandalwood, bergamot, and quiet cedar. A soft trail.",
     brand: "Aether",
     createdAt: now - 70_000,
-  },
-  {
+  }),
+  seed({
     id: "p-8",
     name: "Beam Cinema Portable",
     category: "Audio",
@@ -108,5 +113,5 @@ export const SEED_PRODUCTS: Product[] = [
     description: "Pocket 4K projector with self-focusing HDR optics.",
     brand: "Beam",
     createdAt: now - 80_000,
-  },
+  }),
 ];

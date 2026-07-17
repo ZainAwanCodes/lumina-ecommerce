@@ -1,47 +1,42 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Menu, Search, ShoppingBag, Sparkles, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useStore } from "../store/useStore";
 
 const LINKS = [
-  { label: "Home", target: "home" },
-  { label: "Categories", target: "categories" },
-  { label: "Featured", target: "featured" },
-  { label: "Shop", target: "shop" },
-  { label: "Deals", target: "deals" },
-  { label: "Reviews", target: "testimonials" },
-  { label: "Contact", target: "contact" },
+  { label: "Home", path: "/" },
+  { label: "Categories", path: "/categories" },
+  { label: "Featured", path: "/featured" },
+  { label: "Shop", path: "/shop" },
+  { label: "Deals", path: "/deals" },
+  { label: "Reviews", path: "/testimonials" },
+  { label: "Contact", path: "/contact" },
 ];
 
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY - 90;
-  window.scrollTo({ top: y, behavior: "smooth" });
-}
-
 export function Navbar() {
-  const search = useStore((s) => s.search);
-  const setSearch = useStore((s) => s.setSearch);
+  const navigate = useNavigate();
+  const location = useLocation();
   const cartCount = useStore((s) =>
     Object.values(s.cart).reduce((a, b) => a + b, 0),
   );
   const favCount = useStore((s) => s.favorites.length);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState<string>("");
+
+  // Read search term from URL query parameter if we're on the search page
+  const queryParams = new URLSearchParams(location.search);
+  const urlSearchVal = queryParams.get("q") || "";
+  const [localSearch, setLocalSearch] = useState(urlSearchVal);
+
+  // Keep input in sync with URL search changes
+  useEffect(() => {
+    setLocalSearch(urlSearchVal);
+  }, [urlSearchVal]);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 30);
-      let current = "";
-      for (const l of LINKS) {
-        const el = document.getElementById(l.target);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top < 160) current = l.target;
-      }
-      setActive(current);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -61,9 +56,22 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const handleLink = (id: string) => {
-    setMenuOpen(false);
-    setTimeout(() => scrollToId(id), 80);
+  const handleSearchChange = (val: string) => {
+    setLocalSearch(val);
+    if (val.trim()) {
+      // If not on search page, navigate to search, otherwise replace URL state to prevent bloating history
+      const shouldReplace = location.pathname === "/search";
+      navigate(`/search?q=${encodeURIComponent(val)}`, { replace: shouldReplace });
+    } else {
+      navigate(location.pathname === "/search" ? "/shop" : location.pathname);
+    }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (localSearch.trim()) {
+      navigate(`/search?q=${encodeURIComponent(localSearch)}`);
+    }
   };
 
   return (
@@ -81,63 +89,67 @@ export function Navbar() {
             scrolled ? "px-3 py-2 sm:px-5 sm:py-2 shadow-lg shadow-slate-900/5" : "px-4 py-2.5 sm:px-6 sm:py-3"
           }`}
         >
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2"
-          >
+          <Link to="/" className="flex items-center gap-2">
             <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-primary to-brand-secondary text-white shadow-lg shadow-brand-primary/25">
               <Sparkles className="size-4" strokeWidth={2.5} />
             </div>
-            <span className="text-lg font-extrabold tracking-tight">Lumina</span>
-          </button>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">Lumina</span>
+          </Link>
 
           <div className="hidden items-center gap-7 text-sm font-medium md:flex">
             {LINKS.map((l) => {
-              const isActive = active === l.target;
               return (
-                <button
+                <NavLink
                   key={l.label}
-                  onClick={() => handleLink(l.target)}
-                  className={`relative py-1 transition-colors ${
-                    isActive ? "text-slate-900" : "text-slate-500 hover:text-slate-900"
-                  }`}
+                  to={l.path}
+                  end={l.path === "/"}
+                  className={({ isActive }) =>
+                    `relative py-1 transition-colors ${
+                      isActive ? "text-slate-900" : "text-slate-500 hover:text-slate-900"
+                    }`
+                  }
                 >
-                  {l.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active"
-                      className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    />
+                  {({ isActive }) => (
+                    <>
+                      {l.label}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary"
+                          transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                        />
+                      )}
+                    </>
                   )}
-                </button>
+                </NavLink>
               );
             })}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="relative hidden sm:block">
+            <form onSubmit={handleSearchSubmit} className="relative hidden sm:block">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                value={localSearch}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search"
                 aria-label="Search products"
                 className="w-36 rounded-full border border-white/60 bg-white/70 py-1.5 pl-9 pr-3 text-sm outline-none transition-all focus:w-56 focus:border-brand-primary/40 focus:ring-2 focus:ring-brand-primary/20"
               />
-            </div>
-            <IconButton aria-label="Wishlist" badge={favCount}>
-              <Heart className="size-4" />
-            </IconButton>
-            <IconButton aria-label="Cart" badge={cartCount}>
-              <ShoppingBag className="size-4" />
-            </IconButton>
-            <button
-              aria-label="Account"
-              className="hidden size-9 place-items-center rounded-full transition-colors hover:bg-white/70 sm:grid"
-            >
-              <User className="size-4" />
-            </button>
+            </form>
+            <Link to="/wishlist">
+              <IconButton aria-label="Wishlist" badge={favCount}>
+                <Heart className="size-4" />
+              </IconButton>
+            </Link>
+            <Link to="/cart">
+              <IconButton aria-label="Cart" badge={cartCount}>
+                <ShoppingBag className="size-4" />
+              </IconButton>
+            </Link>
+            <Link to="/profile" className="hidden sm:grid size-9 place-items-center rounded-full transition-colors hover:bg-white/70">
+              <User className="size-4 text-slate-700 hover:text-slate-900" />
+            </Link>
             <button
               aria-label="Open menu"
               onClick={() => setMenuOpen(true)}
@@ -186,8 +198,8 @@ export function Navbar() {
               <div className="relative mb-6">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  value={localSearch}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Search products"
                   className="w-full rounded-full border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-brand-primary/40 focus:ring-2 focus:ring-brand-primary/20"
                 />
@@ -195,24 +207,33 @@ export function Navbar() {
 
               <nav className="flex flex-col gap-1">
                 {LINKS.map((l, i) => (
-                  <motion.button
+                  <NavLink
                     key={l.label}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * i }}
-                    onClick={() => handleLink(l.target)}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-semibold text-slate-800 transition-colors hover:bg-slate-100"
+                    to={l.path}
+                    end={l.path === "/"}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-semibold transition-colors ${
+                        isActive ? "bg-slate-100 text-slate-900" : "text-slate-800 hover:bg-slate-50"
+                      }`
+                    }
                   >
                     {l.label}
                     <span className="text-slate-400">→</span>
-                  </motion.button>
+                  </NavLink>
                 ))}
               </nav>
 
               <div className="mt-auto grid grid-cols-3 gap-2 border-t border-slate-100 pt-6">
-                <DrawerAction icon={<Heart className="size-4" />} label="Wishlist" badge={favCount} />
-                <DrawerAction icon={<ShoppingBag className="size-4" />} label="Cart" badge={cartCount} />
-                <DrawerAction icon={<User className="size-4" />} label="Account" />
+                <Link to="/wishlist" onClick={() => setMenuOpen(false)} className="flex">
+                  <DrawerAction icon={<Heart className="size-4" />} label="Wishlist" badge={favCount} />
+                </Link>
+                <Link to="/cart" onClick={() => setMenuOpen(false)} className="flex">
+                  <DrawerAction icon={<ShoppingBag className="size-4" />} label="Cart" badge={cartCount} />
+                </Link>
+                <Link to="/profile" onClick={() => setMenuOpen(false)} className="flex">
+                  <DrawerAction icon={<User className="size-4" />} label="Account" />
+                </Link>
               </div>
             </motion.aside>
           </>
@@ -250,7 +271,7 @@ function IconButton({
 
 function DrawerAction({ icon, label, badge }: { icon: React.ReactNode; label: string; badge?: number }) {
   return (
-    <button className="relative flex flex-col items-center gap-1.5 rounded-2xl bg-slate-50 py-3 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+    <div className="relative flex w-full flex-col items-center gap-1.5 rounded-2xl bg-slate-50 py-3 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
       <span className="relative">
         {icon}
         {badge && badge > 0 ? (
@@ -260,6 +281,6 @@ function DrawerAction({ icon, label, badge }: { icon: React.ReactNode; label: st
         ) : null}
       </span>
       {label}
-    </button>
+    </div>
   );
 }

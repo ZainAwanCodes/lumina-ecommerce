@@ -1,6 +1,7 @@
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { Heart, Star, ShoppingBag, Plus, Trash2 } from "lucide-react";
 import { memo, useCallback, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Product } from "../types/product";
 import { useStore } from "../store/useStore";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ function ProductCardBase({ product, onOpen, index }: Props) {
   const toggleFavorite = useStore((s) => s.toggleFavorite);
   const addToCart = useStore((s) => s.addToCart);
   const removeProduct = useStore((s) => s.removeProduct);
+  const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const isFav = favorites.includes(product.id);
 
@@ -192,6 +194,7 @@ function ProductCardBase({ product, onOpen, index }: Props) {
         onConfirm={() => {
           removeProduct(product.id);
           toast.success("Product deleted successfully.");
+          navigate("/shop");
         }}
         onClose={() => setConfirmOpen(false)}
       />

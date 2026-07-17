@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Lightbulb, Headphones, Shirt, Watch, Sparkles, Home, Flame, ArrowUpRight } from "lucide-react";
-import { useStore } from "../store/useStore";
+import { useNavigate } from "react-router-dom";
+import { categoryToSlug } from "../utils/slug";
 
 const CATEGORIES = [
   { name: "Lighting",  icon: Lightbulb,  gradient: "from-amber-100 to-orange-200",  ring: "ring-amber-200/60",  count: 24 },
@@ -12,7 +13,8 @@ const CATEGORIES = [
 ];
 
 export function CategoriesSection() {
-  const setCategory = useStore((s) => s.setCategory);
+  const navigate = useNavigate();
+
   return (
     <section className="mx-auto max-w-7xl px-6 py-24">
       <motion.div
@@ -42,8 +44,7 @@ export function CategoriesSection() {
               whileHover={{ y: -6 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => {
-                setCategory(c.name);
-                document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
+                navigate(`/category/${categoryToSlug(c.name)}`);
               }}
               className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br ${c.gradient} p-5 text-left shadow-sm ring-1 ${c.ring} transition-shadow duration-300 hover:shadow-[0_20px_40px_-15px_rgba(15,23,42,0.25)] [contain:layout_paint]`}
             >
